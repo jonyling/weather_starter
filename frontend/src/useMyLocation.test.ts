@@ -6,7 +6,7 @@ import {
   GEO_TIMEOUT_MS,
   geolocationErrorMessage,
   isDuplicateCreateError,
-  useMyLocation,
+  addMyLocation,
   type GetCurrentPosition,
   type UseMyLocationDeps,
 } from './useMyLocation';
@@ -96,16 +96,16 @@ describe('geolocationErrorMessage', () => {
   });
 
   it('passes through Error messages (unsupported)', () => {
-    expect(geolocationErrorMessage(new Error('Geolocation is not supported by this browser.'))).toBe(
-      'Geolocation is not supported by this browser.',
-    );
+    expect(
+      geolocationErrorMessage(new Error('Geolocation is not supported by this browser.')),
+    ).toBe('Geolocation is not supported by this browser.');
   });
 });
 
-describe('useMyLocation', () => {
+describe('addMyLocation', () => {
   it('creates with raw GPS coords on success and logs clicked/succeeded', async () => {
     const deps = makeDeps();
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: true });
     expect(deps.getCurrentPosition).toHaveBeenCalledWith(DEFAULT_GEO_OPTIONS);
@@ -122,7 +122,7 @@ describe('useMyLocation', () => {
 
   it('asserts geolocation options include timeout and default accuracy', async () => {
     const deps = makeDeps();
-    await useMyLocation(deps);
+    await addMyLocation(deps);
     const options = deps.getCurrentPosition.mock.calls[0]?.[0];
     expect(options?.timeout).toBe(10_000);
     expect(options?.enableHighAccuracy).toBeUndefined();
@@ -135,7 +135,7 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({
       ok: false,
@@ -155,7 +155,7 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: false, error: 'Location permission denied.' });
     expect(deps.create).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: false, error: 'Location request timed out.' });
     expect(deps.create).not.toHaveBeenCalled();
@@ -185,15 +185,14 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: false, error: 'Unable to determine your location.' });
     expect(deps.create).not.toHaveBeenCalled();
   });
 
   it('surfaces outside-Singapore create rejection inline and does not select', async () => {
-    const message =
-      'Coordinates must be within Singapore (lat 1.1-1.5, lon 103.6-104.1)';
+    const message = 'Coordinates must be within Singapore (lat 1.1-1.5, lon 103.6-104.1)';
     const deps = makeDeps({
       getCurrentPosition: vi.fn(async () => ({ latitude: 1.0, longitude: 103.8 })),
       create: vi.fn(async () => {
@@ -201,7 +200,7 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: false, error: message });
     expect(deps.select).not.toHaveBeenCalled();
@@ -222,7 +221,7 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: false, error: 'Location already exists' });
     expect(deps.select).toHaveBeenCalledWith(7);
@@ -236,7 +235,7 @@ describe('useMyLocation', () => {
       }),
     });
 
-    const result = await useMyLocation(deps);
+    const result = await addMyLocation(deps);
 
     expect(result).toEqual({ ok: false, error: 'Location already exists' });
     expect(deps.select).not.toHaveBeenCalled();
@@ -250,10 +249,10 @@ describe('useMyLocation', () => {
     const create = vi.fn(async () => {});
     const deps = makeDeps({ getCurrentPosition, create });
 
-    const first = await useMyLocation(deps);
+    const first = await addMyLocation(deps);
     expect(first).toEqual({ ok: false, error: 'Location permission denied.' });
 
-    const second = await useMyLocation(deps);
+    const second = await addMyLocation(deps);
     expect(second).toEqual({ ok: true });
     expect(create).toHaveBeenCalledTimes(1);
   });

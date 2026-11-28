@@ -93,9 +93,7 @@ function WeatherMap({
     >
       <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} className="wx-tiles" maxZoom={19} />
       <FitToLocations locations={locations} padding={interactive ? 80 : 30} />
-      {onMapClick && (
-        <MapClickToAdd enabled={clickToAddEnabled} onMapClick={onMapClick} />
-      )}
+      {onMapClick && <MapClickToAdd enabled={clickToAddEnabled} onMapClick={onMapClick} />}
       {pins.map(({ location, icon }) => (
         <Marker
           key={location.id}
@@ -148,13 +146,6 @@ export function WeatherMapCard() {
     };
   }, [expanded]);
 
-  useEffect(() => {
-    if (!expanded) {
-      setMapError(null);
-      setAdding(false);
-    }
-  }, [expanded]);
-
   const onMapClickAdd = async (latitude: number, longitude: number) => {
     if (adding) return;
     setAdding(true);
@@ -184,7 +175,11 @@ export function WeatherMapCard() {
           {!expanded && <WeatherMap interactive={false} />}
           <button
             type="button"
-            onClick={() => setExpanded(true)}
+            onClick={() => {
+              setMapError(null);
+              setAdding(false);
+              setExpanded(true);
+            }}
             aria-label="Expand weather map to fullscreen"
             className="absolute inset-0 z-[500] cursor-pointer bg-transparent"
           />

@@ -75,7 +75,7 @@ export const browserGetCurrentPosition: GetCurrentPosition = (options) => {
 /**
  * Primary seam for "Use my location": injectable geolocation + create (+ select/list for 409).
  */
-export async function useMyLocation(deps: UseMyLocationDeps): Promise<UseMyLocationResult> {
+export async function addMyLocation(deps: UseMyLocationDeps): Promise<UseMyLocationResult> {
   deps.logInteraction('location_geolocate_clicked');
 
   let coords: GeolocationCoords;

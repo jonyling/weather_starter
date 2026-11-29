@@ -200,4 +200,3 @@ describe('locations API validation and error handling', () => {
     });
   });
 });
-

@@ -10,6 +10,7 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      'docs/.astro/**',
       'backend/drizzle/**',
       'backend/logs/**',
       '.agents/**',
